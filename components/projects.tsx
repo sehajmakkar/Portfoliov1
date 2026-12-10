@@ -21,6 +21,7 @@ import {
   Cpu,
   CreditCard,
   ShieldCheck,
+  AudioLines,
 } from "lucide-react";
 import {
   SiNextdotjs,
@@ -60,6 +61,7 @@ import {
   SiSqlite,
   SiDrizzle,
   SiOpentelemetry,
+  SiApple,
 } from "react-icons/si";
 type TechIcon = ComponentType<{ className?: string }>;
 
@@ -126,6 +128,8 @@ const iconMap: Record<TechKey, TechIcon> = {
   sqlite: SiSqlite,
   drizzle: SiDrizzle,
   otel: SiOpentelemetry,
+  voice: AudioLines,
+  macos: SiApple,
 };
 
 const techNames: Record<TechKey, string> = {
@@ -172,17 +176,21 @@ const techNames: Record<TechKey, string> = {
   sqlite: "SQLite + sqlite-vec",
   drizzle: "Drizzle ORM",
   otel: "OpenTelemetry",
+  voice: "Pipecat (realtime voice)",
+  macos: "macOS Accessibility API",
 };
 
 const ProjectCard = ({
   project,
   idx,
+  wide,
   setActiveVideo,
   heading: Heading,
 }: {
   project: Project;
   heading: "h2" | "h3";
   idx: number;
+  wide: boolean;
   setActiveVideo: (payload: ActiveModal) => void;
 }) => {
   const [hoveredTech, setHoveredTech] = useState<string | null>(null);
@@ -211,7 +219,7 @@ const ProjectCard = ({
         {/* Image container wrapper - Clean style */}
         <div className="rounded-[12px] border border-neutral-200 bg-neutral-50 p-[4px] dark:border-neutral-800 dark:bg-neutral-900/50">
           {/* Main Image container */}
-          <div className="relative h-[220px] w-full overflow-hidden rounded-[8px] border border-neutral-200 bg-neutral-100 select-none dark:border-neutral-800 dark:bg-neutral-900">
+          <div className={`relative h-[220px] w-full overflow-hidden rounded-[8px] border border-neutral-200 bg-neutral-100 select-none dark:border-neutral-800 dark:bg-neutral-900 ${wide ? "md:h-[360px]" : ""}`}>
             {/* Subtle patterned base (visible when not hovered) */}
             <motion.div
               className="absolute inset-0"
@@ -334,7 +342,7 @@ const ProjectCard = ({
                   alt={project.detail?.alt ?? `${project.title} screenshot`}
                   width={600}
                   height={400}
-                  className="size-full object-cover"
+                  className={`size-full object-cover ${wide ? "object-top" : ""}`}
                 />
               </div>
             </motion.div>
@@ -393,7 +401,7 @@ const ProjectCard = ({
             </div>
           </div>
 
-          <p className="font-custom2 line-clamp-3 h-15 text-sm text-neutral-600 transition-colors duration-300 group-hover:text-neutral-900 dark:text-neutral-400 dark:group-hover:text-neutral-200">
+          <p className={`font-custom2 line-clamp-3 h-15 text-sm text-neutral-600 transition-colors duration-300 group-hover:text-neutral-900 dark:text-neutral-400 dark:group-hover:text-neutral-200 ${wide ? "md:h-auto" : ""}`}>
             {project.description}
           </p>
 
@@ -543,6 +551,10 @@ const Gallery = ({ title, images }: { title: string; images: GalleryImage[] }) =
 
 const Projects = ({ showAll = false }: { showAll?: boolean }) => {
   const [activeVideo, setActiveVideo] = useState<ActiveModal>(null);
+  // home shows the four newest, /projects shows them all
+  const shown = showAll ? featuredProjects : featuredProjects.slice(0, 4);
+  // an odd count would leave a hole in the two-column grid: the newest takes the full row
+  const isWide = (idx: number) => idx === 0 && shown.length % 2 === 1;
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -566,9 +578,10 @@ const Projects = ({ showAll = false }: { showAll?: boolean }) => {
 
       {/* GRID */}
       <div className="grid grid-cols-1 gap-6 py-8 md:grid-cols-2 lg:grid-cols-2">
-        {featuredProjects.map((project, idx) => (
+        {shown.map((project, idx) => (
           <motion.div
             key={project.title}
+            className={isWide(idx) ? "md:col-span-2" : undefined}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -577,6 +590,7 @@ const Projects = ({ showAll = false }: { showAll?: boolean }) => {
             <ProjectCard
               project={project}
               idx={idx}
+              wide={isWide(idx)}
               setActiveVideo={setActiveVideo}
               heading={showAll ? "h2" : "h3"}
             />

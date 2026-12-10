@@ -77,8 +77,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
             <Link href="/about" rel="author" className="text-neutral-900 underline underline-offset-4 dark:text-neutral-100">
               {SITE.name}
             </Link>
-            . Started <time dateTime={d.created}>{month(d.created)}</time>, last updated{" "}
-            <time dateTime={d.updated}>{month(d.updated)}</time>.
+            . Started <time dateTime={d.created}>{month(d.created)}</time>
+            {month(d.updated) !== month(d.created) && (
+              <>
+                , last updated <time dateTime={d.updated}>{month(d.updated)}</time>
+              </>
+            )}
+            .
           </p>
           <div className="mt-4 flex flex-wrap gap-4 text-sm">
             {p.live && (

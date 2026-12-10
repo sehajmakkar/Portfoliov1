@@ -216,7 +216,7 @@ export default function AgentPage({
             <div className="relative grid md:grid-cols-2">
               <HLine className="top-0" />
               <VLine className="top-0 left-1/2 hidden h-full md:block" />
-              {featuredProjects.map((p, i) => (
+              {featuredProjects.slice(0, 4).map((p, i) => (
                 <article key={p.slug} className="relative px-4 py-8 sm:px-6 lg:px-10">
                   {i >= 1 && <i aria-hidden data-b="hline" className={`absolute top-0 left-0 block h-px w-full md:hidden ${HAIR}`} />}
                   {i >= 2 && <i aria-hidden data-b="hline" className={`absolute top-0 left-0 hidden h-px w-full md:block ${HAIR}`} />}

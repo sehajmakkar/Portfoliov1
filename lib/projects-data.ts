@@ -44,7 +44,9 @@ export type TechKey =
   | "swift"
   | "sqlite"
   | "drizzle"
-  | "otel";
+  | "otel"
+  | "voice"
+  | "macos";
 
 export type TechItem = TechKey | { label: string; tooltip?: string };
 
@@ -101,6 +103,74 @@ export const statusLabel: Record<ProjectStatus, string> = {
 };
 
 export const projects: Project[] = [
+  {
+    title: "Bumblebee",
+    slug: "bumblebee",
+    featured: true,
+    src: "/project-image/bumblebee-cover.webp",
+    lightModeSrc: "/project-image/bumblebee-cover.webp",
+    video: "",
+    description:
+      "A Hinglish voice agent for macOS. It usually answers in under a second, reads your screen, and asks out loud before it deletes anything.",
+    tech: ["python", "voice", "gemini", "macos"],
+    github: "https://github.com/sehajmakkar/bumblebee",
+    live: "https://broskiiii.vercel.app/",
+    backgroundImage: "/card-bg/4.webp",
+    status: "building",
+    gallery: [
+      {
+        src: "/project-image/bumblebee/latency.webp",
+        caption: "Where one spoken turn goes: 648 ms, the sum of each stage's median over 10 turns",
+      },
+      {
+        src: "/project-image/bumblebee/turn-taking.webp",
+        caption: "It waits through \"matlab…\" and goes quiet when you talk over it",
+      },
+    ],
+    detail: {
+      seoTitle: "Bumblebee: Hinglish voice agent for macOS",
+      seoDescription:
+        "Bumblebee is a Hinglish voice agent for macOS that answers in under a second, reads your screen and asks before deleting. How it works, with numbers.",
+      alt: "Bumblebee's waitlist page: a marble figure talking to a marble robot at a Mac, with the line Talk to your Mac, it does the clicking",
+      created: "2026-12-02",
+      updated: "2026-12-10",
+      category: "UtilitiesApplication",
+      os: "macOS",
+      languages: ["Python", "TypeScript"],
+      what: "Bumblebee is a Hinglish voice agent for macOS that usually answers in under a second, reads what's on your screen, and does jobs on your Mac, asking out loud before it deletes anything.",
+      how: [
+        "Sarvam turns speech into text, a Qwen model on Groq answers, and Cartesia speaks it, all streaming through a Pipecat pipeline. I wrote the macOS audio layer, which uses Apple's echo cancellation so it doesn't hear itself.",
+        "Turn-taking is tuned for Hinglish. It waits through \"matlab…\" and \"woh…\", and if you only say \"haan\" while it's talking, it pauses and then carries on.",
+        "It reads the window in front through the macOS Accessibility API. Circle something with your cursor and on-device OCR reads just that. A vision model looks only when text isn't enough.",
+        "Quick tools open apps, search, set reminders and move files to the Trash. Longer jobs go to a background agent that writes its own scripts and runs them in a macOS sandbox with no network.",
+        "Deleting needs a spoken yes, checked in code and not just in the prompt. Silence means no, and \"ruko\" stops it.",
+      ],
+      numbers: [
+        "0.64 s median from your last word to its first sound, over 10 live turns. With screen reading and tools running, 0.99 s over 20 turns.",
+        "Goes quiet within 5 ms of detecting your voice, in all 5 interruptions measured.",
+        "Times it audibly cut me off mid-thought: 4 of 30 turns before tuning, 1 of 16 after.",
+        "Background agent: 31 of 32 test jobs done, 10.7 s median, on generated files and without the voice loop.",
+      ],
+      story: {
+        title: "The sandbox with a side door",
+        body: "My evals caught the background agent's script writing to my real clipboard, from inside a sandbox whose tests had all passed. I had blocked network access and file writes, but on macOS a process can still ask other apps to act for it: the clipboard, the browser, Mail. Now a script can reach only nine system services, and two new tests keep it that way.",
+      },
+      stack: [
+        "Python 3.12 + asyncio",
+        "Pipecat",
+        "Sarvam speech-to-text",
+        "Qwen on Groq",
+        "Cartesia text-to-speech",
+        "Gemini (background agent)",
+        "Apple Voice Processing I/O",
+        "Silero VAD + Smart Turn",
+        "macOS Accessibility API + Vision OCR",
+        "Seatbelt sandbox",
+        "Next.js (waitlist site)",
+        "pytest",
+      ],
+    },
+  },
   {
     title: "Vero",
     slug: "vero",

@@ -16,7 +16,7 @@ export const SITE = {
   location: { city: "Delhi", country: "IN" },
   image: "/sehaj-preet.jpg",
   // last time the facts on the home and About pages changed (not every deploy)
-  updated: "2026-11-25",
+  updated: "2026-12-10",
   created: "2026-04-19",
   resume: "/resume.pdf",
   links: {
@@ -35,6 +35,7 @@ export const SITE = {
   },
   knowsAbout: [
     "AI agents",
+    "Voice agents",
     "LLM evaluation",
     "Retrieval-augmented generation",
     "Backend engineering",
