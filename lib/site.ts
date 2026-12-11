@@ -11,12 +11,12 @@ export const SITE = {
   role: "AI and backend engineer",
   tagline: "I build AI agents, evals and the backends they run on.",
   description:
-    "Sehaj Preet builds AI agents, evals and the backends they run on. Previously at 3 startups: Perf, PowerPlay and Reslink. Open to AI and backend roles.",
+    "Sehaj Preet builds AI agents, evals and the backends they run on. Previously at Salescode.ai, Perf, PowerPlay and Reslink. Open to AI and backend roles.",
   email: "sehajmakkar007@gmail.com",
   location: { city: "Delhi", country: "IN" },
   image: "/sehaj-preet.jpg",
   // last time the facts on the home and About pages changed (not every deploy)
-  updated: "2026-12-10",
+  updated: "2026-12-12",
   created: "2026-04-19",
   resume: "/resume.pdf",
   links: {

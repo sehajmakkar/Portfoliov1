@@ -37,6 +37,7 @@ export default function HomePage({
   };
 
   const startups = [
+    { name: "Salescode.ai", href: "https://www.salescode.ai/", image: "/previews/salescode.webp" },
     { name: "Perf", href: "https://withperf.com/", image: "/previews/perf.webp" },
     { name: "PowerPlay", href: "https://www.getpowerplay.ai/", image: "/previews/powerplay.webp" },
     { name: "Reslink", href: "https://reslink.org/", image: "/previews/reslink.webp" },
@@ -95,7 +96,7 @@ export default function HomePage({
             I build AI agents, evals and the backends they run on.
           </p>
           <p className="text-sm">
-            Previously at 3 startups:{" "}
+            Previously at 4 startups:{" "}
             {startups.map((s, i) => (
               <span key={s.name}>
                 <LinkPreview href={s.href} image={s.image} className="text-neutral-900 underline decoration-neutral-300 underline-offset-[3px] transition-colors hover:decoration-neutral-900 dark:text-neutral-100 dark:decoration-neutral-600 dark:hover:decoration-neutral-100">
