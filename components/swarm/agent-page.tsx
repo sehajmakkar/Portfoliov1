@@ -144,7 +144,7 @@ export default function AgentPage({
                   I build AI agents, evals and the backends they run on.
                 </h1>
                 <p data-b="text" className={`mt-6 max-w-md text-base leading-relaxed ${MUTED}`}>
-                  {SITE.name}. Previously at 4 startups: Salescode.ai, Perf, PowerPlay and Reslink. Open to AI and backend roles.
+                  {SITE.name}. Previously at 4 startups: Perf, PowerPlay, Reslink and Salescode.ai. Open to AI and backend roles.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a data-b="box" href={SITE.resume} target="_blank" rel="noopener" className={btnDark}>
