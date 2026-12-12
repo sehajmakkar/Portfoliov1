@@ -37,10 +37,10 @@ export default function HomePage({
   };
 
   const startups = [
-    { name: "Salescode.ai", href: "https://www.salescode.ai/", image: "/previews/salescode.webp" },
     { name: "Perf", href: "https://withperf.com/", image: "/previews/perf.webp" },
     { name: "PowerPlay", href: "https://www.getpowerplay.ai/", image: "/previews/powerplay.webp" },
     { name: "Reslink", href: "https://reslink.org/", image: "/previews/reslink.webp" },
+    { name: "Salescode.ai", href: "https://www.salescode.ai/", image: "/previews/salescode.webp" },
   ];
 
   const socials = [
