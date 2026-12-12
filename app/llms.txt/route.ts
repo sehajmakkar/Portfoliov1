@@ -30,10 +30,10 @@ ${SITE.name} (also known as ${SITE.alternateNames[0]} and ${SITE.handles.x}; Git
 
 ## Experience
 
-- Salescode.ai, Business Analyst Trainee, Gurugram (Jul 2026 – Sep 2026): joined the ITC pilot of SCAI, Salescode's AI sales-calling agent, for its final six weeks, working on the conversation flow for a 75-SKU assortment pitch and a follow-up feedback agent with the engineering and QA teams; handled client issues and feature requests on the Coca-Cola Philippines eB2B platform and the Mars India SFA app, and worked out the loyalty and coupon logic behind a DMS issue for the tech team.
 - PowerPlay, Backend Development Intern, Bengaluru (Feb 2026 – Mar 2026): moved Excel export to MongoDB streaming so 100K+ records export in under 2 minutes (was 7+); built a deduplication engine across 95,000+ records.
 - Perf, Software Engineering Intern, London, remote (Sep 2025 – Jan 2026): built an AI browser agent as a Chrome extension that replays recorded workflows and self-heals with LLM element grounding; added a LangGraph human-in-the-loop fallback; auto-generated SOPs cut documentation time by 80%+; shipped 15+ features.
 - Reslink Technologies, Software Engineering Intern, Delhi (Jun 2025 – Sep 2025): cut dashboard load time by 15%; built a 3D solar panel design tool in Next.js and Three.js.
+- Salescode.ai, Business Analyst Trainee, Gurugram (Jul 2026 – Sep 2026): joined the ITC pilot of SCAI, Salescode's AI sales-calling agent, for its final six weeks, working on the conversation flow for a 75-SKU assortment pitch and a follow-up feedback agent with the engineering and QA teams; handled client issues and feature requests on the Coca-Cola Philippines eB2B platform and the Mars India SFA app, and worked out the loyalty and coupon logic behind a DMS issue for the tech team.
 
 ## Projects
 
