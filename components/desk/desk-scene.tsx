@@ -9,8 +9,10 @@ import { projects } from "@/components/projects";
 import { loadCanvasFont, pen, plexMono, vt323 } from "@/lib/fonts";
 import { playSample } from "@/lib/audio";
 import { items, type ItemId } from "@/lib/setup";
-import { useDiwali } from "@/lib/festive";
+import { useChristmas, useDiwali } from "@/lib/festive";
+import { musicBox } from "@/lib/christmas-audio";
 import { Diyas, Marigolds } from "./diwali";
+import { ChristmasTree, SnowGlobe, TREE_LIGHTS } from "./christmas";
 import { DeskPlaceholder } from "./placeholder";
 import { ScreenOS, type ScreenProject } from "./screen-os";
 import { LaptopScreen } from "./laptop-screen";
@@ -126,6 +128,8 @@ export default function DeskExperience({
   const { resolvedTheme } = useTheme();
   const night = resolvedTheme === "dark";
   const diwali = useDiwali();
+  const christmas = useChristmas() && !diwali;
+  const [carols, setCarols] = useState(false);
   const [lampOn, setLampOn] = useState(night);
   const [sunsetOn, setSunsetOn] = useState(true);
   const [stringOn, setStringOn] = useState(true);
@@ -143,6 +147,7 @@ export default function DeskExperience({
   });
 
   useEffect(() => setLampOn(night && !diwali), [night, diwali]);
+  useEffect(() => musicBox().subscribe((s) => setCarols(s.playing)), []);
   // Diwali: every other light off, so the room is lit by the diyas alone
   useEffect(() => {
     setSunsetOn(!diwali);
@@ -201,6 +206,8 @@ export default function DeskExperience({
       tune(next) {
         radio.tune(next);
         setStation(radio.station);
+        // one thing playing at a time
+        if (next !== "off") musicBox().stop();
       },
       toggleMusic() {
         s.tune(radio.station === "off" ? "record" : "off");
@@ -321,7 +328,13 @@ export default function DeskExperience({
         <DeskTop onClick={unfocus} />
         <Frames shared={shared} />
         <Scarf shared={shared} />
-        <StringLights shared={shared} on={stringOn} night={night} onToggle={() => (setStringOn((v) => !v), click())} />
+        <StringLights
+          shared={shared}
+          on={stringOn}
+          night={night}
+          colors={christmas ? TREE_LIGHTS : undefined}
+          onToggle={() => (setStringOn((v) => !v), click())}
+        />
         <SunsetLamp shared={shared} on={sunsetOn} night={night} onToggle={() => (setSunsetOn((v) => !v), click())} />
         <Shelf />
         <CuttingMat />
@@ -349,6 +362,8 @@ export default function DeskExperience({
         <MonsterCan shared={shared} />
         {diwali && <Diyas shared={shared} night={night} />}
         {diwali && <Marigolds shared={shared} />}
+        {christmas && <ChristmasTree shared={shared} night={night} />}
+        {christmas && <SnowGlobe shared={shared} />}
         <Lamp shared={shared} on={lampOn} onToggle={() => (setLampOn((v) => !v), click())} />
         <BeatTicker shared={shared} />
         <CameraRig focus={focus} />
@@ -415,6 +430,19 @@ export default function DeskExperience({
             {st.label}
           </button>
         ))}
+        {christmas && (
+          <button
+            type="button"
+            aria-pressed={carols}
+            onClick={() => {
+              if (!carols && shared.radio.station !== "off") shared.tune("off");
+              musicBox().toggle();
+            }}
+            className={`${chip} ${carols ? on : ""}`}
+          >
+            carols
+          </button>
+        )}
         <span className="mx-1 h-3 w-px bg-neutral-300 dark:bg-neutral-700" aria-hidden />
         <button
           type="button"

@@ -269,3 +269,23 @@ html[data-view="agent"] .site-chrome {
 .swarm [data-b]:not([data-done]) {
   opacity: 0;
 }
+
+/* christmas: the footer bell swings when rung, and nods now and then */
+@keyframes xmasBellRing {
+  0% { transform: rotate(0deg); }
+  15% { transform: rotate(22deg); }
+  35% { transform: rotate(-18deg); }
+  55% { transform: rotate(12deg); }
+  75% { transform: rotate(-6deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes xmasBellIdle {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(9deg); }
+  96% { transform: rotate(-7deg); }
+}
+.xmas-bell-ring { animation: xmasBellRing 900ms ease-out; }
+.xmas-bell-idle { animation: xmasBellIdle 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bell-ring, .xmas-bell-idle { animation: none; }
+}
