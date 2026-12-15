@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useChristmas } from "@/lib/festive";
 import { useSnowOn } from "./snow-pref";
 
@@ -25,17 +25,27 @@ type Flake = {
   push: number; // sideways shove from the cursor, decays
 };
 
+const REDUCE = "(prefers-reduced-motion: reduce)";
+function subscribeMotion(fn: () => void) {
+  const mq = window.matchMedia(REDUCE);
+  mq.addEventListener("change", fn);
+  return () => mq.removeEventListener("change", fn);
+}
+// Followed live, so turning on reduced motion stops snow that is already falling.
+const useReducedMotion = () =>
+  useSyncExternalStore(subscribeMotion, () => window.matchMedia(REDUCE).matches, () => true);
+
 export default function Snowfall() {
   const christmas = useChristmas();
   const snowOn = useSnowOn();
+  const reduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const on = christmas && snowOn;
+  const on = christmas && snowOn && !reduced;
 
   useEffect(() => {
     if (!on) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d")!;
     let W = 0;
     let H = 0;

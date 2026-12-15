@@ -195,6 +195,7 @@ export function SnowGlobe({ shared }: { shared: Shared }) {
   const swirl = useRef(0);
   const glass = useRef<THREE.Group>(null);
   const [, bind] = useItem(shared, "snowglobe", () => {
+    shared.focus("snowglobe");
     shake.current = 1;
     swirl.current = 1;
     playChime(0.04);

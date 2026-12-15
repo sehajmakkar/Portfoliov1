@@ -8,7 +8,12 @@ import { useSyncExternalStore } from "react";
 const KEY = "sehaj.snow";
 const EVENT = "sehaj:snow";
 
+// Used when localStorage can't be written (private mode, storage full), so the
+// toggle still works for this visit.
+let fallback: boolean | null = null;
+
 function read() {
+  if (fallback !== null) return fallback;
   try {
     return localStorage.getItem(KEY) !== "off";
   } catch {
@@ -32,6 +37,9 @@ export function useSnowOn() {
 export function setSnowOn(on: boolean) {
   try {
     localStorage.setItem(KEY, on ? "on" : "off");
-  } catch {}
+    fallback = null;
+  } catch {
+    fallback = on;
+  }
   window.dispatchEvent(new Event(EVENT));
 }

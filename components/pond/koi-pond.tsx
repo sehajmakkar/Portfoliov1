@@ -54,7 +54,7 @@ export default function KoiPond() {
   }, []);
 
   useEffect(() => handle.current?.setDiyas(diwali), [diwali]);
-  useEffect(() => handle.current?.setSnow(christmas && !diwali), [christmas, diwali]);
+  useEffect(() => handle.current?.setSnow(christmas), [christmas]);
 
   useEffect(() => {
     if (!ascii) {

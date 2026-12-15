@@ -11,8 +11,7 @@ import { useEffect, useState } from "react";
 //
 // Christmas: snow over the page, a strand of fairy lights and falling snow on
 // the pond, a snowflake on the first divider, a tree and a snow globe on the
-// desk with the string lights in colour, a santa hat on the little koi, and a
-// bell in the footer. Next year: move the dates.
+// desk with the string lights in colour, and a bell in the footer. Next year: move the dates.
 //
 // To see one outside its window, add ?diwali or ?christmas to the URL
 // (?christmas=off hides it).
@@ -24,7 +23,7 @@ export const DIWALI = {
 
 export const CHRISTMAS = {
   from: new Date(2026, 11, 16), // nine days of build-up
-  to: new Date(2027, 0, 2), // through New Year's Day
+  to: new Date(2027, 0, 3), // through 2 January (the end date is exclusive)
 };
 
 type Window = { from: Date; to: Date };
@@ -48,6 +47,8 @@ export function useDiwali() {
   return useFestival("diwali", DIWALI);
 }
 
+/** Diwali wins if both are ever on at once. */
 export function useChristmas() {
-  return useFestival("christmas", CHRISTMAS);
+  const diwali = useDiwali();
+  return useFestival("christmas", CHRISTMAS) && !diwali;
 }

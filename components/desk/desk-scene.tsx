@@ -128,7 +128,7 @@ export default function DeskExperience({
   const { resolvedTheme } = useTheme();
   const night = resolvedTheme === "dark";
   const diwali = useDiwali();
-  const christmas = useChristmas() && !diwali;
+  const christmas = useChristmas(); // already off during Diwali
   const [carols, setCarols] = useState(false);
   const [lampOn, setLampOn] = useState(night);
   const [sunsetOn, setSunsetOn] = useState(true);
@@ -147,7 +147,18 @@ export default function DeskExperience({
   });
 
   useEffect(() => setLampOn(night && !diwali), [night, diwali]);
-  useEffect(() => musicBox().subscribe((s) => setCarols(s.playing)), []);
+  const sharedRef = useRef<Shared | null>(null);
+  useEffect(
+    () =>
+      musicBox().subscribe((s) => {
+        setCarols(s.playing);
+        // carols can start from the tree, the chip or the footer: whichever it
+        // was, the radio goes quiet so only one thing plays
+        const sh = sharedRef.current;
+        if (s.playing && sh && sh.radio.station !== "off") sh.tune("off");
+      }),
+    [],
+  );
   // Diwali: every other light off, so the room is lit by the diyas alone
   useEffect(() => {
     setSunsetOn(!diwali);
@@ -237,6 +248,9 @@ export default function DeskExperience({
     }, { width: 800, height: 500, tube: false });
     return s;
   }, [fontsReady]);
+  useEffect(() => {
+    sharedRef.current = shared;
+  }, [shared]);
 
   useEffect(() => {
     if (active && shared) shared.os.boot(performance.now());
