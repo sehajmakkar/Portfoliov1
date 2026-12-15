@@ -144,7 +144,7 @@ export function ChristmasTree({ shared, night }: { shared: Shared; night: boolea
   });
 
   return (
-    <group position={SPOT.tree} rotation={[0, 0.4, 0]} {...bind}>
+    <group position={SPOT.tree} rotation={[0, 0.4, 0]} scale={1.25} {...bind}>
       {/* a woven pot with a red ribbon round it */}
       <mesh geometry={geo.pot} castShadow receiveShadow>
         <meshStandardMaterial color="#a8794a" roughness={0.95} side={THREE.DoubleSide} />
@@ -288,7 +288,7 @@ export function SnowGlobe({ shared }: { shared: Shared }) {
   });
 
   return (
-    <group position={SPOT.snowglobe} {...bind}>
+    <group position={SPOT.snowglobe} scale={1.2} {...bind}>
       {/* a turned walnut base with a brass band */}
       <mesh position={[0, 0.012, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.036, 0.042, 0.024, 40]} />

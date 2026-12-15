@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useChristmas } from "@/lib/festive";
 
 // A pixel koi in the site's cobalt. It swims along the bottom of the screen,
 // darts away from the cursor, dashes when clicked, and naps on the giant
@@ -30,22 +29,10 @@ const FRAMES = [
 const P = 4; // px per pixel
 const SW = FRAMES[0][0].length * P;
 const SH = FRAMES[0].length * P;
-const COLORS: Record<string, string> = { a: "#2c4ec9", b: "#5470d4", c: "#90a4e4", e: "#ffffff", r: "#d8343a", w: "#f4f1ea" };
-// For Christmas he wears a santa hat, tip flopping back as he swims. The first
-// three rows sit above the fish; the last is the brim, over his top row.
-const HAT = [
-  "........w......",
-  ".........rr....",
-  ".........rrr...",
-  "........wwwww..",
-];
-const HAT_ROWS = HAT.length - 1;
+const COLORS: Record<string, string> = { a: "#2c4ec9", b: "#5470d4", c: "#90a4e4", e: "#ffffff" };
 
 export default function KoiMascot() {
   const [enabled, setEnabled] = useState(false);
-  const christmas = useChristmas();
-  const top = christmas ? HAT_ROWS * P : 0; // extra room above the fish for the hat
-  const H = SH + top;
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const zz = useRef<HTMLSpanElement>(null);
@@ -64,11 +51,11 @@ export default function KoiMascot() {
     if (!enabled) return;
     const el = wrap.current!, cv = canvas.current!, ctx = cv.getContext("2d")!;
     cv.width = SW;
-    cv.height = H;
+    cv.height = SH;
 
     const s = {
       x: window.innerWidth * 0.7,
-      y: window.innerHeight - 70 - top,
+      y: window.innerHeight - 70,
       vx: 0,
       tx: window.innerWidth * 0.3,
       face: 1,
@@ -80,20 +67,16 @@ export default function KoiMascot() {
     };
 
     const draw = (frame: number, sleeping: boolean) => {
-      ctx.clearRect(0, 0, SW, H);
-      const paint = (rows: string[], y0: number) =>
-        rows.forEach((row, r) =>
-          [...row].forEach((ch, c) => {
-            if (ch === ".") return;
-            const col = sleeping && ch === "e" ? COLORS.b : COLORS[ch];
-            const x = s.face > 0 ? c : row.length - 1 - c;
-            ctx.fillStyle = col;
-            ctx.fillRect(x * P, y0 + r * P, P, P);
-          }),
-        );
-      paint(FRAMES[frame], top);
-      // the hat bobs a pixel with the swim
-      if (top) paint(HAT, frame * 1);
+      ctx.clearRect(0, 0, SW, SH);
+      FRAMES[frame].forEach((row, r) =>
+        [...row].forEach((ch, c) => {
+          if (ch === ".") return;
+          const col = sleeping && ch === "e" ? COLORS.b : COLORS[ch];
+          const x = s.face > 0 ? c : row.length - 1 - c;
+          ctx.fillStyle = col;
+          ctx.fillRect(x * P, r * P, P, P);
+        }),
+      );
     };
 
     const io = new IntersectionObserver(
@@ -113,22 +96,22 @@ export default function KoiMascot() {
     let raf = 0;
     const tick = () => {
       s.t++;
-      const W = window.innerWidth;
-      let ty = window.innerHeight - 70 - top;
+      const W = window.innerWidth, H = window.innerHeight;
+      let ty = H - 70;
       let speed = 0.7;
 
       const rect = s.footerVisible ? document.getElementById("footer-name")?.getBoundingClientRect() : null;
       if (rect) {
         // swim to the name and settle on top of its right half
         s.tx = rect.left + rect.width * 0.64;
-        ty = rect.top - H + 10;
+        ty = rect.top - SH + 10;
         speed = 1.6;
       } else if (Math.abs(s.x - s.tx) < 4 && s.t % 240 === 0) {
         s.tx = 60 + Math.random() * (W - 180);
       }
 
       // dart away from a nearby cursor
-      const dx = s.x + SW / 2 - s.mouse.x, dy = s.y + top + SH / 2 - s.mouse.y;
+      const dx = s.x + SW / 2 - s.mouse.x, dy = s.y + SH / 2 - s.mouse.y;
       if (!rect && Math.hypot(dx, dy) < 90) {
         s.tx = Math.min(W - SW - 20, Math.max(20, s.x + Math.sign(dx || 1) * 220));
         speed = 3;
@@ -169,7 +152,7 @@ export default function KoiMascot() {
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [enabled, top, H]);
+  }, [enabled]);
 
   if (!enabled) return null;
   return (
@@ -183,9 +166,9 @@ export default function KoiMascot() {
       </span>
       <canvas
         ref={canvas}
-        title={christmas ? "ho ho ho, click me" : "psst, click me"}
+        title="psst, click me"
         className="pointer-events-auto block cursor-pointer"
-        style={{ width: SW, height: H, imageRendering: "pixelated" }}
+        style={{ width: SW, height: SH, imageRendering: "pixelated" }}
       />
     </div>
   );
