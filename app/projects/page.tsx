@@ -5,7 +5,7 @@ import { projects } from "@/lib/projects-data";
 import { pageMeta } from "@/lib/seo";
 
 const description =
-  "Projects by Sehaj Preet: Bumblebee (Hinglish voice agent), Vero (AI LaTeX editor), McAgent (macOS agent), Agent Labs (agent evals) and Genomics AI.";
+  "Projects by Sehaj Preet: Bumblebee (Hinglish voice agent), Vero (AI LaTeX editor), McAgent, Agent Labs, and free tools Explainer and Marginalia.";
 
 export const metadata = pageMeta({ title: "AI agent and backend projects", description, path: "/projects" });
 

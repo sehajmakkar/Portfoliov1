@@ -103,7 +103,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 font-medium text-neutral-900 underline underline-offset-4 dark:text-neutral-100"
               >
-                <Github size={14} aria-hidden="true" /> Source on GitHub
+                <Github size={14} aria-hidden="true" /> {d.use ? "Get it on GitHub" : "Source on GitHub"}
               </a>
             )}
           </div>
@@ -135,6 +135,25 @@ export default async function ProjectPage({ params }: { params: Params }) {
             ))}
           </ul>
         </section>
+
+        {d.use && (
+          <>
+            <div className={rule} />
+            <section aria-labelledby="use">
+              <h2 id="use" className="font-custom text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+                Use it yourself
+              </h2>
+              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+                You need: {d.use.needs}
+              </p>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-relaxed text-neutral-700 marker:text-neutral-400 dark:text-neutral-300">
+                {d.use.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </section>
+          </>
+        )}
 
         {d.numbers && (
           <>
