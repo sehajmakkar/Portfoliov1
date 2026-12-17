@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import AnimatedButton from "@/components/ui/AnimatedButton";
+import LinkPreview from "@/components/link-preview";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Globe,
@@ -743,12 +744,13 @@ const Projects = ({ showAll = false }: { showAll?: boolean }) => {
           {toolProjects.map((p, i) => (
             <span key={p.slug}>
               {i > 0 && (i === toolProjects.length - 1 ? " and " : ", ")}
-              <Link
+              <LinkPreview
                 href={`/projects/${p.slug}`}
+                image={`/previews/${p.slug}.webp`}
                 className="text-neutral-900 underline decoration-neutral-300 underline-offset-[3px] transition-colors hover:decoration-neutral-900 dark:text-neutral-100 dark:decoration-neutral-600 dark:hover:decoration-neutral-100"
               >
                 {p.title}
-              </Link>
+              </LinkPreview>
             </span>
           ))}
           .
