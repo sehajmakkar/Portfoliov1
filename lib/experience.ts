@@ -43,10 +43,9 @@ export const experience: Company[] = [
         title: "Salescode.ai",
         type: "Business Analyst Trainee",
         summary:
-          "AI sales software for consumer-goods brands. I worked on enterprise accounts, between the clients, engineering, QA and leadership.",
+          "AI sales software for consumer-goods brands. I worked on its enterprise client accounts.",
         description: `
-          Joined the ITC pilot of SCAI, Salescode's AI sales-calling agent, for its final six weeks. Worked on the step-by-step conversation flow for a 75-SKU assortment pitch and a follow-up feedback agent, and made product decisions on these with the engineering and QA teams.
-          Handled client issues and feature requests on the Coca-Cola Philippines eB2B platform and the Mars India SFA app. Worked out the loyalty and coupon logic behind a DMS issue and explained it to the tech team so they could fix it.
+          Worked directly with enterprise clients (ITC, Coca-Cola Philippines, Mars India) on AI and sales-tech products: designed the conversation flows for an AI sales-calling agent pilot and translated client issues into specs for engineering.
         `,
         src: "/Experience-image/salescode-logo.png",
         href: "https://www.salescode.ai/",

@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 
-// A link that shows a screenshot of the site on hover (or keyboard focus).
+// A link that shows a screenshot of where it goes on hover (or keyboard focus).
+// Other sites open in a new tab; our own pages ("/…") open here.
 // Touch screens just follow the link: there's no hover to show it on.
 export default function LinkPreview({
   href,
@@ -18,7 +20,8 @@ export default function LinkPreview({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const domain = new URL(href).hostname.replace(/^www\./, "");
+  const internal = href.startsWith("/");
+  const label = internal ? `sehaj.tech${href}` : `${new URL(href).hostname.replace(/^www\./, "")} ↗`;
   const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   return (
@@ -27,21 +30,20 @@ export default function LinkPreview({
       onMouseEnter={() => canHover() && setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
-      <a
+      <Link
         href={href}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...(internal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
         className={className}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
       >
         {children}
-      </a>
+      </Link>
       <AnimatePresence>
         {open && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2.5 block w-64 -translate-x-1/2"
+            className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2.5 block w-64 -translate-x-1/2 text-left"
           >
             <motion.span
               initial={{ opacity: 0, y: 6, scale: 0.96 }}
@@ -54,7 +56,7 @@ export default function LinkPreview({
                 <Image src={image} alt="" width={640} height={400} className="block h-auto w-full" />
               </span>
               <span className="font-plex mt-1.5 block px-0.5 text-[10px] text-neutral-500 dark:text-neutral-400">
-                {domain} ↗
+                {label}
               </span>
             </motion.span>
           </span>

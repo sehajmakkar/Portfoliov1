@@ -46,7 +46,10 @@ export type TechKey =
   | "drizzle"
   | "otel"
   | "voice"
-  | "macos";
+  | "macos"
+  | "chrome"
+  | "ollama"
+  | "ffmpeg";
 
 export type TechItem = TechKey | { label: string; tooltip?: string };
 
@@ -70,6 +73,8 @@ export interface ProjectDetail {
   how: string[];
   numbers?: string[];
   story?: { title: string; body: string };
+  // for open-source tools: how someone else can run it
+  use?: { needs: string; steps: string[] };
   stack: string[];
 }
 
@@ -77,6 +82,8 @@ export interface Project {
   title: string;
   slug: string;
   featured?: boolean;
+  // something I made for my own use; gets its own group on /projects
+  tool?: boolean;
   src: string;
   lightModeSrc?: string;
   video: string;
@@ -394,6 +401,134 @@ export const projects: Project[] = [
     },
   },
   {
+    title: "Explainer",
+    slug: "explainer",
+    featured: true,
+    tool: true,
+    src: "/project-image/explainer-cover.webp",
+    lightModeSrc: "/project-image/explainer-cover.webp",
+    video: "",
+    description:
+      "Give it an article, a PDF or a question and it makes a narrated, animated video in the style of 3Blue1Brown. Free, and runs on your Mac.",
+    tech: ["python", "ollama", "gemini", "ffmpeg", "macos"],
+    github: "https://github.com/sehajmakkar/explainer",
+    live: "",
+    backgroundImage: "/card-bg/2.webp",
+    status: "oss",
+    gallery: [
+      {
+        src: "/project-image/explainer/steps.webp",
+        caption: "A scene from a finished video: each step appears as its line is spoken",
+      },
+      {
+        src: "/project-image/explainer/scenes.webp",
+        caption: "Some of the scene types it can draw",
+      },
+      {
+        src: "/project-image/explainer/home.webp",
+        caption: "Paste a link or add PDFs, and queue several at once",
+      },
+    ],
+    detail: {
+      seoTitle: "Explainer: turn articles into animated videos",
+      seoDescription:
+        "Explainer turns an article, PDF or question into a narrated, animated video in the style of 3Blue1Brown. Open source, free, and runs on your Mac.",
+      alt: "Explainer playing a video about prompt chaining, with its chapters and a study guide beside it",
+      created: "2026-12-16",
+      updated: "2026-12-17",
+      category: "EducationalApplication",
+      os: "macOS",
+      languages: ["Python", "Swift"],
+      what: "Explainer is a Mac app that turns an article, a PDF or a question into a narrated, animated video you can learn from, with drawings in the style of 3Blue1Brown.",
+      how: [
+        "The AI never writes animation code. It fills in a form for one of 18 scene types, and hand-written Manim code draws it, so even a small local model gives a working video.",
+        "Every item on screen has its own spoken line and its own piece of audio, so the picture and the voice can't drift apart.",
+        "Code checks the script for lines that repeat, don't fit the screen, or use a number that isn't in the source, and sends only those lines back to be rewritten.",
+        "Runs on your Mac with Qwen3.5 9B and the Kokoro voice, so nothing leaves it. You can switch the writing or the voice to Gemini's free tier.",
+        "Each video comes with chapters, captions, a study guide with questions, and a script you can edit and redraw.",
+      ],
+      story: {
+        title: "The model that skipped whole sections",
+        body: "My first version took notes on the whole article and planned the video from them, and the 9B model dropped entire sections. Now the article is split along its own headings, and each request holds only that passage, so nothing can be skipped.",
+      },
+      use: {
+        needs: "an Apple silicon Mac with 16 GB of memory, Homebrew, Xcode's command line tools and about 9 GB of disk space.",
+        steps: [
+          "Download the repo and run ./setup.sh",
+          "Get the local model with ollama pull qwen3.5:9b, or skip this and use a free Gemini key",
+          "Run mac/build.sh, open Explainer.app, and paste a link, some text or a question",
+        ],
+      },
+      stack: [
+        "Python",
+        "Manim",
+        "Qwen3.5 9B (Ollama)",
+        "Kokoro text-to-speech",
+        "Gemini (optional)",
+        "ffmpeg",
+        "Swift (Mac window)",
+      ],
+    },
+  },
+  {
+    title: "Marginalia",
+    slug: "marginalia",
+    featured: true,
+    tool: true,
+    src: "/project-image/marginalia-cover.webp",
+    lightModeSrc: "/project-image/marginalia-cover.webp",
+    video: "",
+    description:
+      "Like Excalidraw, but on any webpage. Highlight, add notes and draw, and it's all still there when you reload. Adds dark mode too.",
+    tech: ["js", "chrome"],
+    github: "https://github.com/sehajmakkar/marginalia",
+    live: "",
+    backgroundImage: "/card-bg/1.webp",
+    status: "oss",
+    gallery: [
+      {
+        src: "/project-image/marginalia/shapes.webp",
+        caption: "Boxes, arrows and underlines you can move, resize and recolour later",
+      },
+      {
+        src: "/project-image/marginalia/dark.webp",
+        caption: "Dark mode for sites that don't have one, with your marks adjusted to match",
+      },
+      {
+        src: "/project-image/marginalia/list.webp",
+        caption: "Every highlight and note on the page in one list, ready to copy as Markdown",
+      },
+    ],
+    detail: {
+      seoTitle: "Marginalia: draw and take notes on any webpage",
+      seoDescription:
+        "Marginalia is an open-source Chrome extension to highlight, take notes and draw on any webpage. Your marks stay after a reload, and it adds dark mode.",
+      alt: "An article marked up with Marginalia: highlights, a note, a hand-drawn red box and a blue arrow",
+      created: "2026-12-16",
+      updated: "2026-12-16",
+      category: "BrowserApplication",
+      os: "Chrome",
+      languages: ["JavaScript"],
+      what: "Marginalia is a Chrome extension for highlighting, taking notes and drawing on any webpage, where everything you add is still there when you come back.",
+      how: [
+        "Draw with a pencil, marker, boxes, ellipses, arrows and lines, all slightly hand-drawn. A laser pointer is there for talking over a page, and fades by itself.",
+        "Each highlight remembers its own words, the text on either side and its position, so it finds its place again after the page reloads or changes. If the passage is gone, your note stays in the list.",
+        "It never edits the article's own HTML, because that breaks sites built with React. Highlights use the browser's CSS Custom Highlight API, and drawings sit in a layer of their own.",
+        "Dark mode works on sites that don't have one and is remembered per site. Pages that are already dark are left alone.",
+        "Private by design: no account, no server, no analytics. Your marks stay in your Chrome profile.",
+      ],
+      use: {
+        needs: "Chrome 114 or newer. It isn't in the Chrome Web Store, so you load it from its folder.",
+        steps: [
+          "Download the repo and keep it somewhere permanent",
+          "Open chrome://extensions, turn on Developer mode and click Load unpacked",
+          "Choose the marginalia folder inside the repo, then select text on any page to start",
+        ],
+      },
+      stack: ["JavaScript, no framework or build step", "Chrome Manifest V3", "CSS Custom Highlight API", "SVG", "Shadow DOM"],
+    },
+  },
+  {
     title: "RunBook",
     slug: "runbook",
     src: "/project-image/runbook-cover.webp",
@@ -450,5 +585,7 @@ export const projects: Project[] = [
 ];
 
 export const featuredProjects = projects.filter((p) => p.featured);
+export const mainProjects = featuredProjects.filter((p) => !p.tool);
+export const toolProjects = featuredProjects.filter((p) => p.tool);
 export const earlierProjects = projects.filter((p) => !p.featured);
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

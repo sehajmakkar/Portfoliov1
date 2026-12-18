@@ -7,6 +7,7 @@ import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import AnimatedButton from "@/components/ui/AnimatedButton";
+import LinkPreview from "@/components/link-preview";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Globe,
@@ -62,12 +63,16 @@ import {
   SiDrizzle,
   SiOpentelemetry,
   SiApple,
+  SiGooglechrome,
+  SiOllama,
+  SiFfmpeg,
 } from "react-icons/si";
 type TechIcon = ComponentType<{ className?: string }>;
 
 import {
   projects,
-  featuredProjects,
+  mainProjects,
+  toolProjects,
   earlierProjects,
   statusLabel,
   type Project,
@@ -130,6 +135,9 @@ const iconMap: Record<TechKey, TechIcon> = {
   otel: SiOpentelemetry,
   voice: AudioLines,
   macos: SiApple,
+  chrome: SiGooglechrome,
+  ollama: SiOllama,
+  ffmpeg: SiFfmpeg,
 };
 
 const techNames: Record<TechKey, string> = {
@@ -178,6 +186,9 @@ const techNames: Record<TechKey, string> = {
   otel: "OpenTelemetry",
   voice: "Pipecat (realtime voice)",
   macos: "macOS Accessibility API",
+  chrome: "Chrome extension (Manifest V3)",
+  ollama: "Ollama (local models)",
+  ffmpeg: "FFmpeg",
 };
 
 const ProjectCard = ({
@@ -552,7 +563,7 @@ const Gallery = ({ title, images }: { title: string; images: GalleryImage[] }) =
 const Projects = ({ showAll = false }: { showAll?: boolean }) => {
   const [activeVideo, setActiveVideo] = useState<ActiveModal>(null);
   // home shows the four newest, /projects shows them all
-  const shown = showAll ? featuredProjects : featuredProjects.slice(0, 4);
+  const shown = showAll ? mainProjects : mainProjects.slice(0, 4);
   // an odd count would leave a hole in the two-column grid: the newest takes the full row
   const isWide = (idx: number) => idx === 0 && shown.length % 2 === 1;
 
@@ -597,6 +608,32 @@ const Projects = ({ showAll = false }: { showAll?: boolean }) => {
           </motion.div>
         ))}
       </div>
+
+      {showAll && (
+        <section aria-labelledby="my-tools" className="pb-8">
+          <h2
+            id="my-tools"
+            className="font-custom mb-1 text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50"
+          >
+            Made for myself
+          </h2>
+          <p className="font-custom2 mb-5 text-sm text-neutral-600 dark:text-neutral-400">
+            Tools I built because I wanted them. The code is on GitHub, and you can use them too.
+          </p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {toolProjects.map((project, idx) => (
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                idx={idx}
+                wide={false}
+                setActiveVideo={setActiveVideo}
+                heading="h3"
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {showAll && earlierProjects.length > 0 && (
         <section aria-labelledby="earlier-work" className="pb-8">
@@ -700,6 +737,25 @@ const Projects = ({ showAll = false }: { showAll?: boolean }) => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {!showAll && (
+        <p className="font-custom2 text-center text-sm text-neutral-600 dark:text-neutral-400">
+          I also make tools for myself, free for anyone to use:{" "}
+          {toolProjects.map((p, i) => (
+            <span key={p.slug}>
+              {i > 0 && (i === toolProjects.length - 1 ? " and " : ", ")}
+              <LinkPreview
+                href={`/projects/${p.slug}`}
+                image={`/previews/${p.slug}.webp`}
+                className="text-neutral-900 underline decoration-neutral-300 underline-offset-[3px] transition-colors hover:decoration-neutral-900 dark:text-neutral-100 dark:decoration-neutral-600 dark:hover:decoration-neutral-100"
+              >
+                {p.title}
+              </LinkPreview>
+            </span>
+          ))}
+          .
+        </p>
+      )}
 
       {!showAll && (
         <motion.div
