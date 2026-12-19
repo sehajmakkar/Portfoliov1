@@ -269,3 +269,36 @@ html[data-view="agent"] .site-chrome {
 .swarm [data-b]:not([data-done]) {
   opacity: 0;
 }
+
+/* Christmas: the present next to the resume button, and its year-in-review
+   cards (components/christmas). */
+@keyframes gift-wiggle {
+  0%, 84%, 100% { transform: rotate(0); }
+  87% { transform: rotate(-14deg); }
+  90% { transform: rotate(12deg); }
+  93% { transform: rotate(-8deg); }
+  96% { transform: rotate(4deg); }
+}
+.gift-wiggle {
+  transform-origin: 50% 90%;
+  animation: gift-wiggle 4.5s ease-in-out 1.5s infinite;
+}
+@keyframes wrapped-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.wrapped-fill {
+  animation-name: wrapped-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes wrapped-drop {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: none; }
+}
+.wrapped-drop {
+  animation: wrapped-drop 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-wiggle { animation: none; }
+}
