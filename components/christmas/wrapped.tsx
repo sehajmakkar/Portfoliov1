@@ -39,15 +39,38 @@ export default function Wrapped({
     lenis?.stop();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus({ preventScroll: true });
     return () => {
       lenis?.start();
       document.body.style.overflow = prev;
     };
   }, [lenis]);
 
+  // focus moves in on open and back to the present's button on close
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => opener?.focus({ preventScroll: true });
+  }, []);
+
+  // Escape closes; Tab stays inside the dialog
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const items = [...dialogRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])")];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const inside = dialogRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -80,6 +103,7 @@ export default function Wrapped({
 
   return createPortal(
     <motion.div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={`${year}, wrapped`}
@@ -333,6 +357,8 @@ function Story({ data, reduced, onSayHi }: { data: WrappedData; reduced: boolean
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Space on a focused button presses that button, as usual
+      if (e.key === " " && (e.target as HTMLElement | null)?.closest("button, a")) return;
       if (e.key === "ArrowRight" || e.key === " ") {
         e.preventDefault();
         go(i + 1);
@@ -367,7 +393,8 @@ function Story({ data, reduced, onSayHi }: { data: WrappedData; reduced: boolean
       <AnimatePresence initial={false}>
         <motion.div
           key={`${round}-${cards[i].key}`}
-          className="absolute inset-0"
+          className="absolute inset-0 overflow-y-auto overscroll-contain"
+          data-lenis-prevent
           initial={{ opacity: 0, scale: reduced ? 1 : 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
@@ -431,7 +458,7 @@ const label = "font-plex text-[11px] uppercase tracking-[0.18em]";
 
 function Intro({ year, count, reduced }: { year: number; count: number; reduced: boolean }) {
   return (
-    <div className="relative flex h-full flex-col justify-end p-7 pb-10 text-[#f3ead8]" style={paper()}>
+    <div className="relative flex min-h-full flex-col justify-end p-7 pb-10 text-[#f3ead8]" style={paper()}>
       <span className="absolute inset-y-0 left-[18%] w-6" style={{ background: ribbonFill }} />
       <motion.div
         className="absolute top-12 left-[18%] -ml-[46px] w-[116px]"
@@ -518,7 +545,7 @@ function Code({ year, code, reduced }: { year: number; code: WrappedCode; reduce
   const n = useCount(code.total, reduced);
   const busiest = code.busiest ? prettyDate(code.busiest.date).replace(/, \d{4}$/, "") : null;
   return (
-    <div className="flex h-full flex-col justify-between p-7 pt-16 pb-8 text-[#f3ead8]" style={{ background: NIGHT }}>
+    <div className="flex min-h-full flex-col justify-between p-7 pt-16 pb-8 text-[#f3ead8]" style={{ background: NIGHT }}>
       <div>
         <Rise reduced={reduced} className={`${label} opacity-60`}>
           On GitHub in {year}
@@ -554,7 +581,7 @@ function Fact({ k, v, sub }: { k: string; v: string; sub: string }) {
 
 function Started({ items, reduced }: { items: WrappedData["started"]; reduced: boolean }) {
   return (
-    <div className="flex h-full flex-col p-7 pt-16 text-[#f3ead8]" style={paper(RIBBON_DEEP)}>
+    <div className="flex min-h-full flex-col p-7 pt-16 text-[#f3ead8]" style={paper(RIBBON_DEEP)}>
       <Rise reduced={reduced} className={`${label} opacity-70`}>
         New this year
       </Rise>
@@ -585,7 +612,7 @@ function Started({ items, reduced }: { items: WrappedData["started"]; reduced: b
 
 function Worked({ items, reduced }: { items: WrappedData["worked"]; reduced: boolean }) {
   return (
-    <div className="relative flex h-full flex-col p-7 pt-16 text-neutral-900" style={{ background: CREAM }}>
+    <div className="relative flex min-h-full flex-col p-7 pt-16 text-neutral-900" style={{ background: CREAM }}>
       <Rise reduced={reduced} className={`${label} opacity-60`}>
         Where I worked
       </Rise>
@@ -621,7 +648,7 @@ function Ending({
   // the buttons must not count as taps on the card
   const stop = { onPointerDown: (e: React.PointerEvent) => e.stopPropagation(), onPointerUp: (e: React.PointerEvent) => e.stopPropagation() };
   return (
-    <div className="flex h-full flex-col items-center justify-center p-8 text-center text-[#f3ead8]" style={paper()}>
+    <div className="flex min-h-full flex-col items-center justify-center p-8 text-center text-[#f3ead8]" style={paper()}>
       <motion.div
         initial={{ scale: reduced ? 1 : 0.4, rotate: reduced ? 0 : -30, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
