@@ -77,6 +77,7 @@ export default function KoiPond() {
   return (
     <div
       ref={wrapRef}
+      data-snow-ledge
       className="relative -mx-2 mb-6 h-[190px] sm:h-[240px] md:-mx-6"
       onPointerEnter={() => (hovered.current = true)}
       onPointerLeave={() => (hovered.current = false)}

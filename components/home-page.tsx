@@ -110,6 +110,7 @@ export default function HomePage({
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1 text-sm">
             <a
+              data-snow-ledge
               href="/resume.pdf"
               target="_blank"
               rel="noopener"
