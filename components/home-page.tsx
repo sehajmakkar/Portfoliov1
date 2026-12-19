@@ -20,6 +20,7 @@ import Desk from "@/components/desk/desk";
 import NameSwitch from "@/components/kryptonite/name-switch";
 import Rangoli from "@/components/diwali/rangoli";
 import { useDiwali } from "@/lib/festive";
+import Gift from "@/components/christmas/gift";
 
 export default function HomePage({
   contributions,
@@ -125,6 +126,7 @@ export default function HomePage({
             >
               Get in touch
             </button>
+            <Gift contributions={contributions} />
           </div>
         </div>
 
