@@ -19,7 +19,8 @@ import KoiPond from "@/components/pond/koi-pond";
 import Desk from "@/components/desk/desk";
 import NameSwitch from "@/components/kryptonite/name-switch";
 import Rangoli from "@/components/diwali/rangoli";
-import { useDiwali } from "@/lib/festive";
+import Snowflake from "@/components/christmas/snowflake";
+import { useChristmas, useDiwali } from "@/lib/festive";
 
 export default function HomePage({
   contributions,
@@ -28,6 +29,8 @@ export default function HomePage({
 }) {
   const lenis = useLenis();
   const diwali = useDiwali();
+  const christmas = useChristmas();
+  const ornament = diwali || christmas;
 
   const scrollToGetInTouch = () => {
     const target = document.getElementById("get-in-touch");
@@ -129,8 +132,8 @@ export default function HomePage({
         </div>
 
         <div className="relative">
-          <div className={`-mx-2 w-auto border-t border-solid border-[var(--pattern-fg)] opacity-100 md:-mx-14 dark:opacity-15 ${diwali ? "my-10" : "my-6"}`}></div>
-          {diwali && <Rangoli />}
+          <div className={`-mx-2 w-auto border-t border-solid border-[var(--pattern-fg)] opacity-100 md:-mx-14 dark:opacity-15 ${ornament ? "my-10" : "my-6"}`}></div>
+          {diwali ? <Rangoli /> : christmas && <Snowflake />}
         </div>
 
         <Projects />

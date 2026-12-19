@@ -10,6 +10,7 @@ import { Toaster } from "sonner";
 import SmoothScroll from "@/components/smooth-scroll";
 import HideOnKryptonite from "@/components/hide-on-kryptonite";
 import FontTrial from "@/components/font-trial";
+import Snowfall from "@/components/christmas/snowfall";
 import { fontVariables } from "@/lib/fonts";
 import { SITE, SITE_URL } from "@/lib/site";
 
@@ -99,6 +100,7 @@ export default function RootLayout({
                 <Footer />
               </div>
               <FontTrial />
+              <Snowfall />
             </HideOnKryptonite>
             <Toaster />
           </SmoothScroll>

@@ -455,7 +455,7 @@ export function Scarf({ shared }: { shared: Shared }) {
 
 type Switchable = { shared: Shared; on: boolean; night: boolean; onToggle(): void };
 
-export function StringLights({ shared, on, night, onToggle }: Switchable) {
+export function StringLights({ shared, on, night, onToggle, colors }: Switchable & { colors?: string[] }) {
   const [, bind] = useItem(shared, "lights", onToggle);
   const { wire, bulbs } = useMemo(() => {
     // three swags hung from four hooks
@@ -503,13 +503,20 @@ export function StringLights({ shared, on, night, onToggle }: Switchable) {
             <sphereGeometry args={[0.009, 10, 8]} />
             <meshStandardMaterial
               ref={(el) => void (bulbMats.current[i] = el)}
-              color="#f4e2c0"
-              emissive="#ffc276"
+              color={colors ? colors[i % colors.length] : "#f4e2c0"}
+              emissive={colors ? colors[i % colors.length] : "#ffc276"}
               emissiveIntensity={0}
             />
           </mesh>
           <sprite ref={(el) => void (sprites.current[i] = el)} scale={0.11}>
-            <spriteMaterial map={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0} />
+            <spriteMaterial
+              map={glow}
+              color={colors ? colors[i % colors.length] : "#ffffff"}
+              transparent
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+              opacity={0}
+            />
           </sprite>
         </group>
       ))}

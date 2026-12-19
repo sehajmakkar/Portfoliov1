@@ -47,6 +47,9 @@ export const SPOT = {
   notebook: [-0.9, 0, 0.14] as const,
   mug: [0.9, 0, -0.08] as const,
   monster: [0.84, 0, 0.13] as const,
+  // christmas
+  tree: [-0.6, 0, 0.02] as const,
+  snowglobe: [0.63, 0, -0.12] as const,
   headphones: [0.86, 0, -0.38] as const,
   // on the stand
   football: [SHELF.x - 0.06, 0.37, SHELF.z] as const,
@@ -75,6 +78,8 @@ export const FOCUS: Partial<Record<ItemId, Spot>> = {
   monster: { at: [SPOT.monster[0], 0.09, SPOT.monster[2]], dist: 0.5, dir: [-0.15, 0.25, 1] },
   sunset: { at: [0.27, 0.95, WALL_Z], dist: 1.5, dir: [0, 0.1, 1] },
   diya: { at: [-0.62, 0.04, -0.03], dist: 0.42, dir: [0.15, 0.7, 1] },
+  tree: { at: [SPOT.tree[0], 0.16, SPOT.tree[2]], dist: 0.7, dir: [0.25, 0.35, 1] },
+  snowglobe: { at: [SPOT.snowglobe[0], 0.08, SPOT.snowglobe[2]], dist: 0.4, dir: [-0.2, 0.3, 1] },
 };
 
 // ---------------------------------------------------------------------------

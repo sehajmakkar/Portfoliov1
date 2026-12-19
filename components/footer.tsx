@@ -4,6 +4,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import { SiClaude, SiOpenai, SiPerplexity, SiX } from "react-icons/si";
 import Container from "./containers";
 import DiwaliGreeting from "./diwali/greeting";
+import ChristmasGreeting from "./christmas/greeting";
 import VisitorCount from "./visitor-count";
 import GridName from "./grid-name";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="font-custom2 flex flex-wrap items-center justify-between gap-3 py-4 text-sm text-neutral-600 dark:text-neutral-400">
-          <span className="flex items-center gap-1.5">
+          <span className="flex flex-wrap items-center gap-1.5">
             <span>© {new Date().getFullYear()} {SITE.name}</span>
             {[
               { name: "About", href: "/about" },
@@ -77,6 +78,7 @@ export default function Footer() {
               </Fragment>
             ))}
             <DiwaliGreeting />
+            <ChristmasGreeting />
           </span>
           <span className="flex items-center gap-2">
             <span className="font-plex text-[10px] tracking-[0.16em] uppercase">Visitor no.</span>

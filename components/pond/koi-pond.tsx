@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { playPlop } from "@/lib/audio";
 import { loadCanvasFont, plexMono } from "@/lib/fonts";
-import { useDiwali } from "@/lib/festive";
+import { useChristmas, useDiwali } from "@/lib/festive";
+import { playJingle } from "@/lib/christmas-audio";
 import Ladi from "@/components/diwali/ladi";
 import { createPond, type PondHandle } from "./pond-engine";
 
@@ -25,6 +26,7 @@ export default function KoiPond() {
   const [ascii, setAscii] = useState(false);
   const [fed, setFed] = useState(0);
   const diwali = useDiwali();
+  const christmas = useChristmas();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -52,6 +54,7 @@ export default function KoiPond() {
   }, []);
 
   useEffect(() => handle.current?.setDiyas(diwali), [diwali]);
+  useEffect(() => handle.current?.setSnow(christmas), [christmas]);
 
   useEffect(() => {
     if (!ascii) {
@@ -81,7 +84,7 @@ export default function KoiPond() {
       onPointerEnter={() => (hovered.current = true)}
       onPointerLeave={() => (hovered.current = false)}
     >
-      {diwali && <Ladi />}
+      {diwali ? <Ladi /> : christmas && <Ladi variant="christmas" onPress={() => playJingle(0.04, 1)} />}
 
       <div className="absolute inset-0 overflow-hidden rounded-[28px]" style={feather}>
         <canvas
@@ -97,7 +100,11 @@ export default function KoiPond() {
           className="transition-opacity duration-700"
           style={{ opacity: fed > 0 || ascii ? 0 : 1 }}
         >
-          {diwali ? "happy diwali · click the water to feed them" : "click the water to feed them"}
+          {diwali
+            ? "happy diwali · click the water to feed them"
+            : christmas
+              ? "merry christmas · click the water to feed them"
+              : "click the water to feed them"}
         </span>
         <button
           type="button"

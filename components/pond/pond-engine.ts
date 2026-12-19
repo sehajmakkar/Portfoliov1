@@ -5,6 +5,8 @@ export type PondHandle = {
   setAscii(on: boolean): void;
   /** Floating diyas, for Diwali. */
   setDiyas(on: boolean): void;
+  /** Winter: snow falling into the water and frost round the edges, for Christmas. */
+  setSnow(on: boolean): void;
   setActive(on: boolean): void;
   destroy(): void;
 };
@@ -16,6 +18,9 @@ type Clump = { x: number; y: number; blades: Blade[] };
 type Floater = { x: number; y: number; a: number; len: number; drift: number; seed: number };
 // a clay diya floating on the surface; x and y are 0..1 so they survive resizes
 type Diya = { x: number; y: number; vx: number; vy: number; a: number; spin: number; seed: number; bob: number };
+// a snowflake seen from above: h is its height over the water (1 high, 0 on
+// the surface); once it lands it floats for a moment and melts
+type Snow = { x: number; y: number; h: number; fall: number; dx: number; dy: number; r: number; landed: number; seed: number };
 
 const ASCII_RAMP = " .:-=+*xo#%@";
 const ASCII_FPS = 24;
@@ -64,6 +69,10 @@ export function createPond(
   const pellets: Pellet[] = [];
   const pointer = { x: 0, y: 0, speed: 0, inside: false, lastT: 0 };
   const diyas: Diya[] = [];
+  const snow: Snow[] = [];
+  let snowing = false;
+  let snowAcc = 0;
+  const frost = document.createElement("canvas");
 
   // plants live in normalised coordinates so they survive resizes
   const clumps: Clump[] = [
@@ -231,6 +240,7 @@ export function createPond(
     shadow.height = Math.max(1, Math.round(H / 4));
     caustics?.resize(Math.ceil(W * CAUSTIC_RES), Math.ceil(H * CAUSTIC_RES));
     buildFloor();
+    if (snowing) buildFrost();
 
     if (fish.length === 0) spawnFish();
     else if (prevW && prevH) {
@@ -261,6 +271,131 @@ export function createPond(
     }
     pointer.speed *= 0.9;
     stepDiyas(dt);
+    stepSnow(dt);
+  }
+
+  function stepSnow(dt: number) {
+    if (!W || !H) return;
+    if (snowing) {
+      snowAcc += dt * Math.max(2, W / 160);
+      while (snowAcc > 1) {
+        snowAcc -= 1;
+        snow.push({
+          x: rand() * W,
+          y: rand() * H,
+          h: 1,
+          fall: 0.28 + rand() * 0.22,
+          dx: (rand() - 0.3) * 40,
+          dy: -18 - rand() * 18,
+          r: 1 + rand() * 1.3,
+          landed: -1,
+          seed: rand() * 10,
+        });
+      }
+    }
+    for (let i = snow.length - 1; i >= 0; i--) {
+      const f = snow[i];
+      if (f.landed < 0) {
+        f.h -= f.fall * dt;
+        if (f.h <= 0) {
+          f.h = 0;
+          f.landed = 0;
+        }
+      } else {
+        f.landed += dt;
+        // carried on the same slow current as everything else
+        f.x += 4 * dt;
+        if (f.landed > 2.6) snow.splice(i, 1);
+      }
+    }
+  }
+
+  function drawSnow(c: CanvasRenderingContext2D, pass: "water" | "air") {
+    for (const f of snow) {
+      if (pass === "water" && f.landed >= 0) {
+        // a tiny ring where it touched, and the flake going clear as it melts
+        const k = f.landed / 2.6;
+        const rad = 2 + f.landed * 9;
+        c.strokeStyle = `rgba(235,246,255,${0.22 * (1 - k)})`;
+        c.lineWidth = 0.8;
+        c.beginPath();
+        c.arc(f.x, f.y, rad, 0, Math.PI * 2);
+        c.stroke();
+        c.fillStyle = `rgba(245,250,255,${0.7 * (1 - k) ** 2})`;
+        c.beginPath();
+        c.arc(f.x, f.y, f.r * (1 - k * 0.6), 0, Math.PI * 2);
+        c.fill();
+      } else if (pass === "air" && f.landed < 0) {
+        // high flakes are near the eye: bigger, softer, shifted along their
+        // drift; they sharpen and shrink onto their spot as they fall
+        const x = f.x + f.dx * f.h + Math.sin(t * 1.3 + f.seed) * 4 * f.h;
+        const y = f.y + f.dy * f.h;
+        const r = f.r * (1 + f.h * 2.4);
+        const a = (1 - f.h) * 0.75 + 0.15;
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(255,255,255,${a})`);
+        g.addColorStop(0.5, `rgba(255,255,255,${a * (0.75 - f.h * 0.4)})`);
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+  }
+
+  // frost creeping in from the banks: a cold white edge, broken up with
+  // little needle-like crystals, made once per size
+  function buildFrost() {
+    frost.width = Math.round(W * dpr);
+    frost.height = Math.round(H * dpr);
+    const c = frost.getContext("2d")!;
+    const r = mulberry32(7);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const edge = Math.min(W, H) * 0.22;
+    const sides: [number, number, number, number][] = [
+      [0, 0, 0, edge],
+      [0, H, 0, H - edge],
+      [0, 0, edge, 0],
+      [W, 0, W - edge, 0],
+    ];
+    for (const [x0, y0, x1, y1] of sides) {
+      const g = c.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, "rgba(225,238,250,0.55)");
+      g.addColorStop(0.35, "rgba(210,228,245,0.16)");
+      g.addColorStop(1, "rgba(210,228,245,0)");
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+    }
+    c.strokeStyle = "rgba(240,248,255,0.35)";
+    c.lineWidth = 0.6;
+    c.lineCap = "round";
+    const n = Math.round((W + H) / 6);
+    for (let i = 0; i < n; i++) {
+      // a seed point near an edge, then a feathery crystal pointing inward
+      const side = Math.floor(r() * 4);
+      const d = r() ** 2.2 * edge * 0.8;
+      const along = r();
+      const x = side === 2 ? d : side === 3 ? W - d : along * W;
+      const y = side === 0 ? d : side === 1 ? H - d : along * H;
+      const inward = side === 0 ? Math.PI / 2 : side === 1 ? -Math.PI / 2 : side === 2 ? 0 : Math.PI;
+      const a = inward + (r() - 0.5) * 1.6;
+      const len = 4 + r() * 12 * (1 - d / edge);
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      for (let b = 1; b <= 3; b++) {
+        const bx = x + Math.cos(a) * len * (b / 4);
+        const by = y + Math.sin(a) * len * (b / 4);
+        const bl = len * 0.3 * (1 - b / 5);
+        c.moveTo(bx, by);
+        c.lineTo(bx + Math.cos(a + 0.7) * bl, by + Math.sin(a + 0.7) * bl);
+        c.moveTo(bx, by);
+        c.lineTo(bx + Math.cos(a - 0.7) * bl, by + Math.sin(a - 0.7) * bl);
+      }
+      c.stroke();
+    }
   }
 
   function makeDiyas() {
@@ -515,6 +650,8 @@ export function createPond(
       }
     }
 
+    if (snow.length) drawSnow(c, "water");
+
     if (diyas.length) {
       c.globalCompositeOperation = "screen";
       drawDiyas(c, "glow");
@@ -537,6 +674,17 @@ export function createPond(
     c.globalAlpha = 1;
 
     c.drawImage(vignette, 0, 0, W, H);
+
+    if (snowing || snow.length) {
+      // a colder light on everything, frost at the edges, then the snow in
+      // the air above it all
+      c.globalCompositeOperation = "soft-light";
+      c.fillStyle = "rgba(150,190,230,0.35)";
+      c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = "source-over";
+      if (snowing) c.drawImage(frost, 0, 0, W, H);
+      drawSnow(c, "air");
+    }
 
     if (grainPattern) {
       c.globalCompositeOperation = "overlay";
@@ -786,6 +934,12 @@ export function createPond(
   resize();
 
   return {
+    setSnow(on) {
+      snowing = on;
+      if (on) buildFrost();
+      else snow.length = 0;
+      if (!raf) render();
+    },
     setDiyas(on) {
       if (on && !diyas.length) makeDiyas();
       if (!on) diyas.length = 0;

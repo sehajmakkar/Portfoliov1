@@ -6,9 +6,19 @@ import { useEffect, useRef, useState } from "react";
 // wears for Diwali, strung diagonally across the top corners of the pond: green
 // wire swagged between nails, and the cheap controller box at the lower end of
 // the left one, whose one button steps both through their patterns. Click it.
+//
+// For Christmas the same strands come back as fairy lights wound through a
+// pine garland, in the old red, green, gold and blue (see `variant`).
 
-const COLORS = ["#f2a53a", "#d9573c", "#8fb86a", "#ffdcaa"]; // marigold, sindoor, leaf, warm white
+const PALETTES = {
+  diwali: ["#f2a53a", "#d9573c", "#8fb86a", "#ffdcaa"], // marigold, sindoor, leaf, warm white
+  christmas: ["#e0483d", "#f2c14e", "#3fa65f", "#5b8fd6", "#ffe9c4"], // red, gold, green, blue, warm white
+};
 const MODES = ["twinkle", "chase", "jhilmil", "wave", "steady"] as const;
+const MODE_NAMES = {
+  diwali: MODES,
+  christmas: ["twinkle", "chase", "flash", "wave", "steady"],
+};
 const H = 96;
 const SPACING = 15;
 const LOW = { x: 6, y: 70 }; // where a strand is nailed on the side
@@ -17,7 +27,7 @@ const SWAGS = 2;
 type Pt = { x: number; y: number };
 type Bulb = Pt & { color: number; phase: number };
 
-function strand(low: Pt, high: Pt, bulbs: Bulb[], offset: number) {
+function strand(low: Pt, high: Pt, bulbs: Bulb[], offset: number, colors: number) {
   // nails evenly on the straight line from low to high; the wire sags under
   // gravity between each pair
   let d = `M ${low.x} ${low.y}`;
@@ -36,21 +46,30 @@ function strand(low: Pt, high: Pt, bulbs: Bulb[], offset: number) {
       const x = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x;
       const y = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y;
       const j = bulbs.length + offset;
-      bulbs.push({ x, y, color: j % COLORS.length, phase: Math.abs((Math.sin(j * 12.9898) * 43758.5453) % 1) });
+      bulbs.push({ x, y, color: j % colors, phase: Math.abs((Math.sin(j * 12.9898) * 43758.5453) % 1) });
     }
   }
   return { d, nails };
 }
 
-function layout(width: number) {
+function layout(width: number, colors: number) {
   const reach = Math.min(220, width * 0.3);
   const bulbs: Bulb[] = [];
-  const left = strand(LOW, { x: reach, y: 5 }, bulbs, 0);
-  const right = strand({ x: width - LOW.x, y: LOW.y }, { x: width - reach, y: 5 }, bulbs, 1);
+  const left = strand(LOW, { x: reach, y: 5 }, bulbs, 0, colors);
+  const right = strand({ x: width - LOW.x, y: LOW.y }, { x: width - reach, y: 5 }, bulbs, 1, colors);
   return { wires: [left.d, right.d], nails: [...left.nails, ...right.nails], bulbs };
 }
 
-export default function Ladi() {
+export default function Ladi({
+  variant = "diwali",
+  onPress,
+}: {
+  variant?: keyof typeof PALETTES;
+  /** Called when the controller's button is pressed, e.g. for a sound. */
+  onPress?: () => void;
+}) {
+  const COLORS = PALETTES[variant];
+  const xmas = variant === "christmas";
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [mode, setMode] = useState(0);
@@ -58,7 +77,7 @@ export default function Ladi() {
   const bulbEls = useRef<(SVGEllipseElement | null)[]>([]);
   const glowEls = useRef<(SVGCircleElement | null)[]>([]);
   const led = useRef<SVGCircleElement>(null);
-  const shape = width ? layout(width) : null;
+  const shape = width ? layout(width, COLORS.length) : null;
   const count = shape?.bulbs.length ?? 0;
 
   useEffect(() => {
@@ -128,7 +147,12 @@ export default function Ladi() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count, width]);
 
-  const next = () => setMode((m) => (m + 1) % MODES.length);
+  const next = () => {
+    setMode((m) => (m + 1) % MODES.length);
+    onPress?.();
+  };
+  const modeName = MODE_NAMES[variant][mode];
+  const label = xmas ? "fairy lights" : "ladi";
 
   return (
     <div ref={wrap} className="pointer-events-none absolute inset-x-0 -top-3 z-10 select-none" style={{ height: H }}>
@@ -136,7 +160,7 @@ export default function Ladi() {
         <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} className="overflow-visible">
           <defs>
             {COLORS.map((c, i) => (
-              <radialGradient key={c} id={`ladi-glow-${i}`}>
+              <radialGradient key={c} id={`ladi-glow-${variant}-${i}`}>
                 <stop offset="0%" stopColor={c} stopOpacity="0.75" />
                 <stop offset="45%" stopColor={c} stopOpacity="0.2" />
                 <stop offset="100%" stopColor={c} stopOpacity="0" />
@@ -154,7 +178,7 @@ export default function Ladi() {
           <g
             role="button"
             tabIndex={0}
-            aria-label={`Ladi controller, pattern: ${MODES[mode]}. Activate for the next pattern.`}
+            aria-label={`${xmas ? "Fairy lights" : "Ladi"} controller, pattern: ${modeName}. Activate for the next pattern.`}
             className="pointer-events-auto cursor-pointer outline-none"
             onClick={next}
             onKeyDown={(e) => {
@@ -164,7 +188,7 @@ export default function Ladi() {
               }
             }}
           >
-            <title>{`ladi · ${MODES[mode]} · click for the next pattern`}</title>
+            <title>{`${label} · ${modeName} · click for the next pattern`}</title>
             <rect x={LOW.x - 2} y={LOW.y + 14} width={18} height={11} rx={2.5} fill="#1f2a1e" />
             <rect x={LOW.x + 1} y={LOW.y + 17} width={6} height={5} rx={1} fill="#3d4a3b" />
             <circle ref={led} cx={LOW.x + 11} cy={LOW.y + 19.5} r={1.4} fill="#e2563c" />
@@ -178,6 +202,7 @@ export default function Ladi() {
               <path d={d} fill="none" stroke="#4d6b45" strokeWidth="0.5" strokeDasharray="2 3" />
             </g>
           ))}
+          {xmas && <Garland wires={shape.wires} />}
           {shape.nails.map((n, i) => (
             <circle key={i} cx={n.x} cy={n.y} r={1.6} className="fill-neutral-500 dark:fill-neutral-600" />
           ))}
@@ -191,7 +216,7 @@ export default function Ladi() {
                 cx={b.x}
                 cy={b.y + 7}
                 r={11}
-                fill={`url(#ladi-glow-${b.color})`}
+                fill={`url(#ladi-glow-${variant}-${b.color})`}
                 opacity={0}
               />
             ))}
@@ -203,8 +228,8 @@ export default function Ladi() {
                 ref={(el) => void (bulbEls.current[i] = el)}
                 cx={b.x}
                 cy={b.y + 6.4}
-                rx={2.1}
-                ry={3.6}
+                rx={xmas ? 2.5 : 2.1}
+                ry={xmas ? 4.1 : 3.6}
                 fill={COLORS[b.color]}
                 fillOpacity={0.4}
               />
@@ -213,5 +238,50 @@ export default function Ladi() {
         </svg>
       )}
     </div>
+  );
+}
+
+// A pine garland wound along the wire: tufts of needles fanning out on both
+// sides, darker underneath, with a pine cone here and there. Laid out once
+// from the wire's own path, so it follows the swags.
+function Garland({ wires }: { wires: string[] }) {
+  const key = wires.join("|");
+  const ref = useRef<SVGGElement>(null);
+  const [tufts, setTufts] = useState<{ x: number; y: number; a: number; s: number; cone: boolean }[]>([]);
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    const out: { x: number; y: number; a: number; s: number; cone: boolean }[] = [];
+    let k = 0;
+    for (const d of key.split("|")) {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      g.appendChild(p);
+      const len = p.getTotalLength();
+      for (let at = 2; at < len - 2; at += 5) {
+        const a = p.getPointAtLength(at);
+        const b = p.getPointAtLength(Math.min(len, at + 1));
+        const r = Math.abs(Math.sin(++k * 12.9898) * 43758.5453) % 1;
+        out.push({ x: a.x, y: a.y, a: Math.atan2(b.y - a.y, b.x - a.x), s: 0.8 + r * 0.5, cone: k % 23 === 7 });
+      }
+      g.removeChild(p);
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- measured from the laid-out path
+    setTufts(out);
+  }, [key]);
+  return (
+    <g ref={ref}>
+      {tufts.map((t, i) => (
+        <g key={i} transform={`translate(${t.x} ${t.y}) rotate(${(t.a * 180) / Math.PI}) scale(${t.s})`}>
+          <path
+            d="M0 0 l -3 -5 M0 0 l 1 -6 M0 0 l 4 -4.5 M0 0 l -3.5 4.5 M0 0 l 0.5 5.5 M0 0 l 4 4"
+            stroke={i % 2 ? "#2f5d34" : "#24492a"}
+            strokeWidth={1.1}
+            strokeLinecap="round"
+          />
+          {t.cone && <ellipse cx={0} cy={5} rx={1.8} ry={2.6} fill="#7a4a2a" />}
+        </g>
+      ))}
+    </g>
   );
 }

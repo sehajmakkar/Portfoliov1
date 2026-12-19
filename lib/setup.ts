@@ -70,7 +70,9 @@ export type ItemId =
   | "turntable"
   | "monster"
   | "diya"
-  | "marigolds";
+  | "marigolds"
+  | "tree"
+  | "snowglobe";
 
 // `tag` is what shows next to the cursor; `title` and `note` are the card
 // you get after clicking something.
@@ -147,6 +149,16 @@ export const items: Record<ItemId, { tag: string; title?: string; note?: string 
   },
   marigolds: { 
     tag: "genda phool · strung for diwali" 
+  },
+  tree: {
+    tag: "the tree · click for carols",
+    title: "Merry Christmas",
+    note: "A little fir in a basket, lights on, star on top. It hides a music box: click it again to stop the carols. Merry Christmas from my desk to yours.",
+  },
+  snowglobe: {
+    tag: "snow globe · click to shake it",
+    title: "Snow globe",
+    note: "A cabin, a fir and a lot of snow. Shake it again whenever a build is taking too long.",
   },
   turntable: {
     tag: "turntable · lunch break on the platter",
