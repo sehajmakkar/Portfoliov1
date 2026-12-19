@@ -221,6 +221,7 @@ const ProjectCard = ({
 
   return (
     <motion.div
+      data-snow-ledge
       className="group relative z-10 rounded-xl border border-neutral-200 bg-white p-3 transition-all duration-300 hover:border-neutral-300 hover:shadow-2xl hover:shadow-neutral-500/5 dark:border-neutral-800 dark:bg-black dark:hover:border-neutral-700"
       initial="rest"
       whileHover="hover"

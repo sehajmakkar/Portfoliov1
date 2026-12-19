@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Footer from "@/components/footer";
 import Navbar from "@/components/Navbar";
+import Winter from "@/components/winter/winter";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -94,6 +95,9 @@ export default function RootLayout({
               </div>
             </HideOnKryptonite>
             <main id="top" className="min-h-screen">{children}</main>
+            <HideOnKryptonite>
+              <Winter />
+            </HideOnKryptonite>
             <HideOnKryptonite>
               <div className="site-chrome">
                 <Footer />

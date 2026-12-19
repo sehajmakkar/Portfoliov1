@@ -7,6 +7,7 @@ import Container from "@/components/containers";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { ThemeToggleButton } from "@/components/ui/skiper-ui/skiper26";
 import { CommandMenu } from "@/components/command-menu";
+import SnowToggle from "@/components/winter/snow-toggle";
 
 const Navbar = () => {
   const navItems = [
@@ -104,6 +105,9 @@ const Navbar = () => {
 
           {/* Separator */}
           <div className="mx-1 h-5 w-px bg-neutral-300/40 dark:bg-neutral-700/50" />
+
+          {/* Snow toggle, only at Christmas */}
+          <SnowToggle />
 
           {/* Theme Toggle */}
           <div
